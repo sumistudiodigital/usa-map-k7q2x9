@@ -81,9 +81,9 @@ body{background:var(--paper) radial-gradient(circle at 1px 1px,rgba(240,134,46,.
 .go svg{width:22px;height:22px}
 .shopTag{position:absolute;z-index:3;left:50%;transform:translateX(-50%);bottom:max(8px,env(safe-area-inset-bottom));width:min(92vw,440px);display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.95);border-radius:16px;padding:6px 12px 6px 6px;box-shadow:0 4px 0 var(--line)}
 .shopTag .sq{width:clamp(50px,13vmin,66px);flex:none}
-.shopTag p{margin:0;font-size:12px;line-height:1.3;font-weight:500;color:#5C4A3C}
+.shopTag p{margin:0;font-family:"Times New Roman",Times,Georgia,serif;font-size:13.5px;line-height:1.25;font-weight:400;color:#3B2E25}
 .shopTag p b{font-weight:700;color:var(--ink)}
-.shopTag .u{display:block;margin-top:2px;font-size:12.5px;font-weight:700;color:var(--deep)}
+.shopTag .u{display:block;margin-top:2px;font-family:"Times New Roman",Times,Georgia,serif;font-size:14px;font-weight:700;color:#C9651B}
 #offline{position:relative;z-index:2;margin:10px 16px 0;font-size:13px;color:var(--soft);text-align:center;max-width:560px;line-height:1.35;font-weight:500}
 #offline b{color:var(--ink);font-weight:600}
 .brand{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));font-size:11px;letter-spacing:2px;color:#C9B59D;font-weight:600;z-index:3}
@@ -116,7 +116,8 @@ body{background:var(--paper) radial-gradient(circle at 1px 1px,rgba(240,134,46,.
 #bubBig.long{font-size:clamp(20px,6vmin,30px)}
 #bubBig.pop{animation:pop .3s}
 @keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
-.insets{display:flex;gap:8px;flex:1 1 auto;min-height:0}
+.insets{display:flex;gap:8px;flex:1 1 auto;min-height:0;max-height:46vh}
+.acts{margin-top:auto}
 .inset{flex:1;display:flex;flex-direction:column;background:var(--sea);border:3px solid #fff;border-radius:18px;box-shadow:0 4px 0 var(--line);overflow:hidden;min-height:0}
 .inset .cap{display:flex;align-items:center;gap:4px;padding:3px 8px 0;font-size:12px;color:#5E8E9C;font-weight:600}
 .inset .cap svg{width:14px;height:14px}
@@ -172,7 +173,7 @@ body{background:var(--paper) radial-gradient(circle at 1px 1px,rgba(240,134,46,.
 #grown .shop{display:flex;gap:14px;align-items:center;margin-top:6px}
 #grown .shop .qr{width:96px;flex:none;background:#fff;border:3px solid var(--line);border-radius:12px;padding:4px}
 #grown .shop img.logo{width:110px;display:block;margin-bottom:6px}
-#grown .url{font-size:14px;color:var(--ink);font-weight:600;word-break:break-all}
+#grown .url{font-family:"Times New Roman",Times,Georgia,serif;font-size:16px;color:var(--ink);font-weight:700;word-break:break-all}
 #grown .gbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 #grown .gbtns .btn{min-height:42px;font-size:15px}
 #holdBtn{position:relative;overflow:hidden}
@@ -353,7 +354,7 @@ const gStates = el("g", {}, map);
 for (const s of STATES) el("path", {d: s.d, id: "s-" + s.id, class: "st", "data-id": s.id}, gStates);
 const gHit = el("g", {}, map);
 el("rect", {x: 255, y: 532, width: 125, height: 78, class: "hit", "data-id": "HI"}, gHit);
-const gCar = el("g", {}, map), gLab = el("g", {}, map), gFx = el("g", {}, map);
+const gLab = el("g", {}, map), gCar = el("g", {}, map), gFx = el("g", {}, map);
 const trav = el("g", {id: "traveler"}, gCar);
 const travHop = el("g", {}, trav);
 const travFlip = el("g", {}, travHop);
@@ -448,9 +449,12 @@ function tap(id){
     const lp = labelPos(BY[id]);
     burst(gFx, lp, 1);
     const ins = insetOf(id); if (ins) burst(ins._fx, BY[id].c, ins._scale / 120);
-    placeCar(IN_INSET.has(id) ? BY[id].c : [lp[0], lp[1] - 14]);
     setFace(trav, "joy"); setTimeout(() => setFace(trav, "happy"), 900);
-    beep(true); guideDo("boing", "joy"); nameTag(id);
+    beep(true); guideDo("boing", "joy");
+    // Wiggly parks beside the name tag, never under it
+    const tg = nameTag(id);
+    let cx = tg[0] + tg[2] / 2 + 46; if (cx > 975 - 42) cx = tg[0] - tg[2] / 2 - 46;
+    placeCar([cx, tg[1] + tg[3] / 2 + 6]);
     if (game.mode === "find") game.next++; else game.queue.shift();
     drawLabels();
     updateAsk(game.done.size === game.total ? BY[id].name + "! Wow!" : (game.mode === "find" ? BY[id].name + "! Now find" : pick(YAY) + " Next: where is"));
@@ -485,6 +489,7 @@ function nameTag(id){
   try { inner.animate([{transform: "translateY(10px) scale(.4)", opacity: 0}, {transform: "translateY(-4px) scale(1.1)", opacity: 1, offset: .6}, {transform: "none", opacity: 1}], {duration: 380, easing: "ease-out"});
         inner.animate([{opacity: 1}, {opacity: 0}], {duration: 400, delay: 2100, fill: "forwards"}); } catch(e) {}
   clearTimeout(nameTag.t); nameTag.t = setTimeout(() => { if (g.parentNode) g.remove(); }, 2550);
+  return [x, y, w, h];
 }
 
 // sparkle burst

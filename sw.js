@@ -1,4 +1,4 @@
-const CACHE = "usa-map-v7";
+const CACHE = "usa-map-v8";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./fredoka-500.woff2", "./fredoka-600.woff2", "./fredoka-700.woff2", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./logo.svg"];
 
 self.addEventListener("install", e => {
